@@ -1,0 +1,37 @@
+
+services:
+  web:
+    image: python:3.12-slim
+    container_name: lab4-web
+    working_dir: /app
+    volumes:
+      - ./app:/app
+    ports:
+      - "8080:5000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=lab4db
+      - DB_USER=student
+      - DB_PASSWORD=studentpass
+    command: sh -c "pip install flask psycopg2-binary && python app.py"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    container_name: lab4-db
+    environment:
+      POSTGRES_DB: lab4db
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: studentpass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: lab4-network

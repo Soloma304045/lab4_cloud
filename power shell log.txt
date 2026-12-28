@@ -1,0 +1,432 @@
+docker --version
+Docker version 29.10.2, build 57d3ebd
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose version
+Docker Compose version v5.8.1
+PS C:\Users\Иван\Desktop\Cloud\4!> mkdir app
+
+
+    Каталог: C:\Users\Иван\Desktop\Cloud\4!
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/28/2026   1:42 AM                app
+
+
+PS C:\Users\Иван\Desktop\Cloud\4!> notepad app\app.py
+PS C:\Users\Иван\Desktop\Cloud\4!> dir
+
+
+    Каталог: C:\Users\Иван\Desktop\Cloud\4!
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/28/2026   1:42 AM                .github
+d-----        12/28/2026   1:40 AM                .sf
+d-----        12/28/2026   1:42 AM                app
+-a----        12/28/2026   1:40 AM            741 docker-compose.yml
+-a----        12/26/2026   8:50 PM          17832 Лабораторная работа 4.docx
+
+
+PS C:\Users\Иван\Desktop\Cloud\4!> dir app
+
+
+    Каталог: C:\Users\Иван\Desktop\Cloud\4!\app
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/28/2026   1:42 AM            905 app.py
+
+
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose config
+name: "4"
+services:
+  db:
+    container_name: lab4-db
+    environment:
+      POSTGRES_DB: lab4db
+      POSTGRES_PASSWORD: studentpass
+      POSTGRES_USER: student
+    image: postgres:16
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql/data
+        volume: {}
+    ports:
+      - mode: ingress
+        target: 5432
+        published: "5432"
+        protocol: tcp
+  web:
+    container_name: lab4-web
+    command:
+      - sh
+      - -c
+      - pip install flask psycopg2-binary && python app.py
+    environment:
+      DB_HOST: db
+      DB_NAME: lab4db
+      DB_PASSWORD: studentpass
+      DB_USER: student
+    image: python:3.12-slim
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: C:\Users\Иван\Desktop\Cloud\4!\app
+        target: /app
+        bind: {}
+    working_dir: /app
+    depends_on:
+      db:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        target: 5000
+        published: "8080"
+        protocol: tcp
+networks:
+  default:
+    name: lab4-network
+volumes:
+  postgres_data:
+    name: 4_postgres_data
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose up -d
+[+] up 21/21
+ ✔ Image postgres:16      Pulled                                                                                   39.7s
+ ✔ Image python:3.12-slim Pulled                                                                                   10.6s
+ ✔ Network lab4-network   Created                                                                                   0.1s
+ ✔ Volume 4_postgres_data Created                                                                                   0.0s
+ ✔ Container lab4-db      Started                                                                                  11.9s
+ ✔ Container lab4-web     Started                                                                                   0.6s
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose ps
+NAME       IMAGE              COMMAND                  SERVICE   CREATED          STATUS         PORTS
+lab4-db    postgres:16        "docker-entrypoint.s…"   db        17 seconds ago   Up 2 seconds   5432/tcp
+lab4-web   python:3.12-slim   "sh -c 'pip install …"   web       6 seconds ago    Up 2 seconds   0.0.0.0:8080->5000/tcp, [::]:8080->5000/tcp
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose logs
+lab4-web  | Collecting flask
+lab4-web  |   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+lab4-web  | Collecting psycopg2-binary
+lab4-web  |   Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+lab4-web  | Collecting blinker>=1.9.0 (from flask)
+lab4-web  |   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+lab4-web  | Collecting click>=8.1.3 (from flask)
+lab4-web  |   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+lab4-web  | Collecting itsdangerous>=2.2.0 (from flask)
+lab4-web  |   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+lab4-web  | Collecting jinja2>=3.1.2 (from flask)
+lab4-web  |   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+lab4-web  | Collecting markupsafe>=2.1.1 (from flask)
+lab4-web  |   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+lab4-web  | Collecting werkzeug>=3.1.0 (from flask)
+lab4-web  |   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+lab4-web  | Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+lab4-web  | Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+lab4-web  |    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 937.6 kB/s eta 0:00:00
+lab4-web  | Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+lab4-web  | Downloading click-8.5.1-py3-none-any.whl (126 kB)
+lab4-web  | Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+lab4-web  | Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+lab4-web  | Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+lab4-web  | Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+lab4-db   | The files belonging to this database system will be owned by user "postgres".
+lab4-db   | This user must also own the server process.
+lab4-db   |
+lab4-db   | The database cluster will be initialized with locale "en_US.utf8".
+lab4-db   | The default database encoding has accordingly been set to "UTF8".
+lab4-db   | The default text search configuration will be set to "english".
+lab4-db   |
+lab4-db   | Data page checksums are disabled.
+lab4-db   |
+lab4-db   | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+lab4-db   | creating subdirectories ... ok
+lab4-db   | selecting dynamic shared memory implementation ... posix
+lab4-db   | selecting default max_connections ... 100
+lab4-db   | selecting default shared_buffers ... 128MB
+lab4-db   | selecting default time zone ... Etc/UTC
+lab4-db   | creating configuration files ... ok
+lab4-db   | running bootstrap script ... ok
+lab4-db   | performing post-bootstrap initialization ... ok
+lab4-db   | initdb: warning: enabling "trust" authentication for local connections
+lab4-db   | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+lab4-db   | syncing data to disk ... ok
+lab4-db   |
+lab4-db   |
+lab4-db   | Success. You can now start the database server using:
+lab4-db   |
+lab4-db   |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+lab4-db   |
+lab4-db   | waiting for server to start....2026-12-27 22:45:51.946 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+lab4-db   | 2026-12-27 22:45:51.950 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+lab4-db   | 2026-12-27 22:45:51.959 UTC [51] LOG:  database system was shut down at 2026-12-27 22:45:51 UTC
+lab4-db   | 2026-12-27 22:45:51.965 UTC [48] LOG:  database system is ready to accept connections
+lab4-db   |  done
+lab4-db   | server started
+lab4-db   | CREATE DATABASE
+lab4-db   |
+lab4-db   |
+lab4-db   | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+lab4-db   |
+lab4-db   | waiting for server to shut down...2026-12-27 22:45:52.177 UTC [48] LOG:  received fast shutdown request
+lab4-db   | .2026-12-27 22:45:52.180 UTC [48] LOG:  aborting any active transactions
+lab4-db   | 2026-12-27 22:45:52.181 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+lab4-db   | 2026-12-27 22:45:52.181 UTC [49] LOG:  shutting down
+lab4-db   | 2026-12-27 22:45:52.184 UTC [49] LOG:  checkpoint starting: shutdown immediate
+lab4-db   | 2026-12-27 22:45:52.256 UTC [49] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.043 s, total=0.075 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4346 kB, estimate=4346 kB; lsn=0/1943080, redo lsn=0/1943080
+lab4-db   | 2026-12-27 22:45:52.261 UTC [48] LOG:  database system is shut down
+lab4-db   |  done
+lab4-db   | server stopped
+lab4-db   |
+lab4-db   | PostgreSQL init process complete; ready for start up.
+lab4-db   |
+lab4-db   | 2026-12-27 22:45:52.296 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+lab4-db   | 2026-12-27 22:45:52.298 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+lab4-db   | 2026-12-27 22:45:52.299 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+lab4-db   | 2026-12-27 22:45:52.304 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+lab4-db   | 2026-12-27 22:45:52.309 UTC [64] LOG:  database system was shut down at 2026-12-27 22:45:52 UTC
+lab4-db   | 2026-12-27 22:45:52.313 UTC [1] LOG:  database system is ready to accept connections
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose up -d
+[+] up 2/2
+ ✔ Container lab4-web Running                                                                                       0.0s
+ ✔ Container lab4-db  Running                                                                                       0.0s
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose logs web
+lab4-web  | Collecting flask
+lab4-web  |   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+lab4-web  | Collecting psycopg2-binary
+lab4-web  |   Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+lab4-web  | Collecting blinker>=1.9.0 (from flask)
+lab4-web  |   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+lab4-web  | Collecting click>=8.1.3 (from flask)
+lab4-web  |   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+lab4-web  | Collecting itsdangerous>=2.2.0 (from flask)
+lab4-web  |   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+lab4-web  | Collecting jinja2>=3.1.2 (from flask)
+lab4-web  |   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+lab4-web  | Collecting markupsafe>=2.1.1 (from flask)
+lab4-web  |   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+lab4-web  | Collecting werkzeug>=3.1.0 (from flask)
+lab4-web  |   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+lab4-web  | Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+lab4-web  | Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+lab4-web  |    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 937.6 kB/s eta 0:00:00
+lab4-web  | Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+lab4-web  | Downloading click-8.5.1-py3-none-any.whl (126 kB)
+lab4-web  | Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+lab4-web  | Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+lab4-web  | Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+lab4-web  | Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+lab4-web  | Installing collected packages: psycopg2-binary, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask
+lab4-web  | Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 psycopg2-binary-2.9.13 werkzeug-3.1.9
+lab4-web  | WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+lab4-web  |
+lab4-web  | [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+lab4-web  | [notice] To update, run: pip install --upgrade pip
+lab4-web  |  * Serving Flask app 'app'
+lab4-web  |  * Debug mode: off
+lab4-web  | WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+lab4-web  |  * Running on all addresses (0.0.0.0)
+lab4-web  |  * Running on http://127.0.0.1:5000
+lab4-web  |  * Running on http://172.21.0.3:5000
+lab4-web  | Press CTRL+C to quit
+lab4-web  | 172.21.0.1 - - [27/Dec/2026 22:46:23] "GET /?utm_source=chatgpt.com HTTP/1.1" 200 -
+lab4-web  | 172.21.0.1 - - [27/Dec/2026 22:46:23] "GET /favicon.ico HTTP/1.1" 404 -
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose logs --tail=30
+lab4-web  | Collecting jinja2>=3.1.2 (from flask)
+lab4-web  |   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+lab4-web  | Collecting markupsafe>=2.1.1 (from flask)
+lab4-web  |   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+lab4-web  | Collecting werkzeug>=3.1.0 (from flask)
+lab4-web  |   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+lab4-web  | Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+lab4-web  | Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+lab4-web  |    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 937.6 kB/s eta 0:00:00
+lab4-web  | Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+lab4-web  | Downloading click-8.5.1-py3-none-any.whl (126 kB)
+lab4-web  | Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+lab4-web  | Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+lab4-web  | Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+lab4-web  | Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+lab4-web  | Installing collected packages: psycopg2-binary, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask
+lab4-web  | Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 psycopg2-binary-2.9.13 werkzeug-3.1.9
+lab4-web  | WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+lab4-web  |
+lab4-web  | [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+lab4-web  | [notice] To update, run: pip install --upgrade pip
+lab4-web  |  * Serving Flask app 'app'
+lab4-web  |  * Debug mode: off
+lab4-web  | WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+lab4-web  |  * Running on all addresses (0.0.0.0)
+lab4-web  |  * Running on http://127.0.0.1:5000
+lab4-web  |  * Running on http://172.21.0.3:5000
+lab4-web  | Press CTRL+C to quit
+lab4-web  | 172.21.0.1 - - [27/Dec/2026 22:46:23] "GET /?utm_source=chatgpt.com HTTP/1.1" 200 -
+lab4-web  | 172.21.0.1 - - [27/Dec/2026 22:46:23] "GET /favicon.ico HTTP/1.1" 404 -
+lab4-db   | 2026-12-27 22:45:51.950 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+lab4-db   | 2026-12-27 22:45:51.959 UTC [51] LOG:  database system was shut down at 2026-12-27 22:45:51 UTC
+lab4-db   | 2026-12-27 22:45:51.965 UTC [48] LOG:  database system is ready to accept connections
+lab4-db   |  done
+lab4-db   | server started
+lab4-db   | CREATE DATABASE
+lab4-db   |
+lab4-db   |
+lab4-db   | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+lab4-db   |
+lab4-db   | waiting for server to shut down...2026-12-27 22:45:52.177 UTC [48] LOG:  received fast shutdown request
+lab4-db   | .2026-12-27 22:45:52.180 UTC [48] LOG:  aborting any active transactions
+lab4-db   | 2026-12-27 22:45:52.181 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+lab4-db   | 2026-12-27 22:45:52.181 UTC [49] LOG:  shutting down
+lab4-db   | 2026-12-27 22:45:52.184 UTC [49] LOG:  checkpoint starting: shutdown immediate
+lab4-db   | 2026-12-27 22:45:52.256 UTC [49] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.043 s, total=0.075 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4346 kB, estimate=4346 kB; lsn=0/1943080, redo lsn=0/1943080
+lab4-db   | 2026-12-27 22:45:52.261 UTC [48] LOG:  database system is shut down
+lab4-db   |  done
+lab4-db   | server stopped
+lab4-db   |
+lab4-db   | PostgreSQL init process complete; ready for start up.
+lab4-db   |
+lab4-db   | 2026-12-27 22:45:52.296 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+lab4-db   | 2026-12-27 22:45:52.298 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+lab4-db   | 2026-12-27 22:45:52.299 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+lab4-db   | 2026-12-27 22:45:52.304 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+lab4-db   | 2026-12-27 22:45:52.309 UTC [64] LOG:  database system was shut down at 2026-12-27 22:45:52 UTC
+lab4-db   | 2026-12-27 22:45:52.313 UTC [1] LOG:  database system is ready to accept connections
+lab4-db   | 2026-12-27 22:50:52.409 UTC [62] LOG:  checkpoint starting: time
+lab4-db   | 2026-12-27 22:50:56.692 UTC [62] LOG:  checkpoint complete: wrote 45 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.236 s, sync=0.021 s, total=4.283 s; sync files=12, longest=0.012 s, average=0.002 s; distance=252 kB, estimate=252 kB; lsn=0/1982350, redo lsn=0/1982318
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose exec web sh
+# pwd
+sh: 1:  pwd: not found
+# ls -la
+total 8
+drwxrwxrwx 1 root root 4096 Dec 27 22:42 .
+drwxr-xr-x 1 root root 4096 Dec 27 22:45 ..
+-rwxrwxrwx 1 root root  905 Dec 27 22:42 app.py
+# python --version
+Python 3.12.16
+# pip show flask
+Name: Flask
+Version: 3.1.3
+Summary: A simple framework for building complex web applications.
+Home-page:
+Author:
+Author-email:
+License-Expression: BSD-3-Clause
+Location: /usr/local/lib/python3.12/site-packages
+Requires: blinker, click, itsdangerous, jinja2, markupsafe, werkzeug
+Required-by:
+# exit
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose exec web sh
+# pwd
+sh: 1: зpwd: not found
+# pwd
+/app
+# exit
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose exec db bash
+root@cb5b17fd0c83:/# psql -U student -d lab4db
+psql (16.16 (Debian 16.16-1.pgdg13+1))
+Type "help" for help.
+
+lab4db=# \dt
+Did not find any relations.
+lab4db=# SELECT version();
+                                                       version
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+lab4db=# SELECT current_database(), current_user;
+ current_database | current_user
+------------------+--------------
+ lab4db           | student
+(1 row)
+
+lab4db=# \q
+root@cb5b17fd0c83:/# exit
+exit
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose exec db psql -U student -d lab4db
+psql (16.16 (Debian 16.16-1.pgdg13+1))
+Type "help" for help.
+
+lab4db=# CREATE TABLE students (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    group_name VARCHAR(50)
+);
+CREATE TABLE
+lab4db=# INSERT INTO students (name, group_name)
+VALUES
+('Ivan', 'Cloud-1'),
+('Alex', 'Cloud-2');
+INSERT 0 2
+lab4db=# SELECT * FROM students;
+ id | name | group_name
+----+------+------------
+  1 | Ivan | Cloud-1
+  2 | Alex | Cloud-2
+(2 rows)
+
+lab4db=# \q
+PS C:\Users\Иван\Desktop\Cloud\4!> docker volume ls
+DRIVER    VOLUME NAME
+local     4_postgres_data
+local     6b185e933dd613a8128bdc48636843a6403682a5680a1d2b849c177110e4a734
+local     31caff0a4a5fe1ebb166800204cc9d085aaf0a18a9a13223dbac5d35d7a56b93
+local     39f5987cb3b0604d69c4c06d343a78ebec305d61df23e820c38b491ccfc17add
+local     71bb2f3b906ea9e0c0478a2020308101a501cd4383d3b1a33e21c03c218f1030
+local     app-logs
+local     c2bcc36a33f46c2cdce76b0f764cec132e29e2ac5a0a7f23ac67ad3d9ad92605
+local     c51f2289cb1dcf4fb11d017360cd0d7853ab977b10ac2833831d26d3ad2d2246
+local     f58f86238b7d5c5b20cb4ae5381257166ca7ab7ae771add951d2c4e0c3646c9f
+local     ff4920e91ff49e2dd9f5765043ed80be9f29531e11a831ee2005025029273e0b
+PS C:\Users\Иван\Desktop\Cloud\4!> docker volume inspect 4_postgres_data
+[
+    {
+        "CreatedAt": "2026-12-27T22:45:39Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.config-hash": "5dc477c82ccb935f03739f649bcc02584fb7567a56f86e7a8c62a3596c085d03",
+            "com.docker.compose.project": "4",
+            "com.docker.compose.version": "5.8.1",
+            "com.docker.compose.volume": "postgres_data"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/4_postgres_data/_data",
+        "Name": "4_postgres_data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose up -d --force-recreate db
+[+] up 1/1
+ ✔ Container lab4-db Started                                                                                                                                0.7s
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose exec db psql -U student -d lab4db
+psql (16.16 (Debian 16.16-1.pgdg13+1))
+Type "help" for help.
+
+lab4db=# SELECT * FROM students;
+ id | name | group_name
+----+------+------------
+  1 | Ivan | Cloud-1
+  2 | Alex | Cloud-2
+(2 rows)
+
+lab4db=# \q
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose stop
+[+] stop 2/2
+ ✔ Container lab4-web Stopped                                                                                                                               3.3s
+ ✔ Container lab4-db  Stopped                                                                                                                               0.3s
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose ps -a
+NAME       IMAGE              COMMAND                  SERVICE   CREATED             STATUS                      PORTS
+lab4-db    postgres:16        "docker-entrypoint.s…"   db        14 minutes ago      Exited (0) 1 second ago
+lab4-web   python:3.12-slim   "sh -c 'pip install …"   web       About an hour ago   Exited (137) 1 second ago
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose start
+[+] start 2/2
+ ✔ Container lab4-db  Started                                                                                                                               0.2s
+ ✔ Container lab4-web Started                                                                                                                               0.2s
+PS C:\Users\Иван\Desktop\Cloud\4!> docker compose ps
+NAME       IMAGE              COMMAND                  SERVICE   CREATED             STATUS         PORTS
+lab4-db    postgres:16        "docker-entrypoint.s…"   db        15 minutes ago      Up 7 seconds   5432/tcp
+lab4-web   python:3.12-slim   "sh -c 'pip install …"   web       About an hour ago   Up 6 seconds   0.0.0.0:8080->5000/tcp, [::]:8080->5000/tcp
